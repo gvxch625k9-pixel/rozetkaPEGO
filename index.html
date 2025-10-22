@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор таймера розетки</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f3f4f6; padding: 30px; }
+    h1 { color: #1f2937; }
+    input { padding: 10px; font-size: 16px; margin: 10px; width: 200px; border-radius: 8px; border: 1px solid #ccc; }
+    button { background: #2563eb; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #1d4ed8; }
+    #result { margin-top: 20px; font-size: 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Калькулятор часу для розетки ⚡</h1>
+  <p>Введи тривалість зарядки (у годинах):</p>
+  <input type="number" id="hours" step="0.1" placeholder="наприклад, 4.5" />
+  <button onclick="calculate()">Порахувати</button>
+  <div id="result"></div>
+
+  <script>
+    function calculate() {
+      const hours = parseFloat(document.getElementById('hours').value);
+      if (isNaN(hours) || hours <= 0) {
+        document.getElementById('result').textContent = 'Будь ласка, введи правильну кількість годин';
+        return;
+      }
+
+      // Фіксований час завершення — 7:30
+      const endTime = new Date();
+      endTime.setHours(7, 30, 0, 0);
+
+      // Якщо вже після 7:30 — беремо наступний день
+      const now = new Date();
+      if (now.getHours() > 7 || (now.getHours() === 7 && now.getMinutes() > 30)) {
+        endTime.setDate(endTime.getDate() + 1);
+      }
+
+      // Віднімаємо години зарядки
+      const startTime = new Date(endTime.getTime() - hours * 60 * 60 * 1000);
+
+      const hh = startTime.getHours().toString().padStart(2, '0');
+      const mm = startTime.getMinutes().toString().padStart(2, '0');
+
+      // Розрахунок затримки від поточного часу
+      const diffMs = startTime - now;
+      const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+      const diffMin = Math.round((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+      const delayText = diffMs > 0 ? `через ${diffHrs} год ${diffMin} хв` : 'зараз або вже запізно';
+
+      document.getElementById('result').innerHTML = `\u23F0 Розетку потрібно ввімкнути о <strong>${hh}:${mm}</strong><br>⏳ Це буде ${delayText}`;
+    }
+  </script>
+</body>
+</html>
